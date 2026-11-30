@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOESIS, an AI studio (concept)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html{background:#02030a}body{font-family:'Inter Tight',sans-serif;color:#e9edff;height:500vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;display:block}
+nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:24px 36px;font:400 11px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase}
+nav b{font:700 17px 'Inter Tight';letter-spacing:.3em}nav span{border:1px solid rgba(233,237,255,.4);padding:9px 16px;border-radius:99px}
+.s{position:fixed;left:0;right:0;bottom:0;padding:0 36px 12vh;opacity:0;transform:translateY(30px);transition:.8s;pointer-events:none;z-index:4}.s.on{opacity:1;transform:none}
+.s h2{font:500 clamp(40px,7.6vw,118px)/.96 'Inter Tight';letter-spacing:-.035em;max-width:13ch}.s h2 em{font-style:normal;background:linear-gradient(90deg,#8fb4ff,#c9a6ff);-webkit-background-clip:text;color:transparent}
+.s p{font:400 12px/1.9 'JetBrains Mono';letter-spacing:.08em;margin-top:22px;max-width:46ch;opacity:.7}
+.k{position:fixed;top:50%;left:36px;font:400 10px 'JetBrains Mono';letter-spacing:.2em;opacity:.55;z-index:5;transform:translateY(-50%)}
+@media(max-width:700px){nav{padding:16px 18px}.s{padding:0 18px 14vh}.k{display:none}}
+</style></head><body>
+<nav><b>NOESIS</b><span>Request a demo</span></nav><div class="k" id="k">00 / 04</div>
+<div class="s" id="s0"><h2>Reasoning you can <em>actually follow.</em></h2><p>A concept studio for explainable AI. Demo page, no real product.</p></div>
+<div class="s" id="s1"><h2>Every answer <em>shows its work.</em></h2><p>Each step is a point of light you can trace back to its source.</p></div>
+<div class="s" id="s2"><h2>Built for <em>careful</em> decisions.</h2><p>Slow where it matters. Fast where it does not.</p></div>
+<div class="s" id="s3"><h2>Say hello to <em>clear thinking.</em></h2><p>Concept page. Nothing is collected or sent.</p></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);
+function rs(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.position.z=innerWidth<700?10:7.4;C.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+const PR=[[-.55,-2],[.2,-2],[.2,-1.35],[.35,-1.25],[.75,-1.1],[.8,-.85],[.88,-.65],[.85,-.5],[.8,-.38],[1.05,-.2],[.8,.15],[.78,.45],[.82,.8],[.72,1.3],[.2,1.95],[-.5,1.75],[-1,.9],[-1.1,.1],[-.8,-.7],[-.55,-1.3]];function inP(x,y){let c=false;for(let i=0,j=PR.length-1;i<PR.length;j=i++){const a=PR[i],b=PR[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+const N=innerWidth<700?30000:60000;const pos=new Float32Array(N*3),tgt=[new Float32Array(N*3),new Float32Array(N*3),new Float32Array(N*3),new Float32Array(N*3)],col=new Float32Array(N*3);
+let seed=3;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<N;i++){const u=r(),v=r(),th=2*Math.PI*u,ph=Math.acos(2*v-1);const sx=Math.sin(ph)*Math.cos(th),sy=Math.cos(ph),sz=Math.sin(ph)*Math.sin(th);
+ // 0: head profile volume
+ {let x,y;do{x=-1.2+r()*2.4;y=-2.05+r()*4.1}while(!inP(x,y));const zw=.78*Math.sqrt(Math.max(0,1-Math.pow(x/1.25,2)))*(y<-1.3?.45:1)*Math.sqrt(Math.max(0,1-Math.pow(y/2.2,2))+.15);const edge=r()<.55?Math.sign(r()-.5):((r()-.5)*2);tgt[0].set([x*1.0,y,edge*zw],i*3)}
+ // 1: ring/torus
+ const a=2*Math.PI*r(),b=2*Math.PI*r();tgt[1].set([(2+.5*Math.cos(b))*Math.cos(a),.5*Math.sin(b)*1.6,(2+.5*Math.cos(b))*Math.sin(a)],i*3);
+ // 2: grid cloud (cube lattice-ish)
+ tgt[2].set([(r()-.5)*4,(r()-.5)*4,(r()-.5)*4],i*3);
+ // 3: wave sheet
+ const x=(r()-.5)*7,z=(r()-.5)*7;tgt[3].set([x,Math.sin(x*1.2)*Math.cos(z*1.2)*.9,z],i*3);
+ pos.set(tgt[0].subarray(i*3,i*3+3),i*3);const t=r();col[i*3]=.35+.4*t;col[i*3+1]=.55+.25*t;col[i*3+2]=1}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+const pc=document.createElement('canvas');pc.width=pc.height=32;const px=pc.getContext('2d'),gg=px.createRadialGradient(16,16,0,16,16,16);gg.addColorStop(0,'#fff');gg.addColorStop(1,'rgba(255,255,255,0)');px.fillStyle=gg;px.fillRect(0,0,32,32);
+const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.035,map:new THREE.CanvasTexture(pc),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(pts);
+const els=[0,1,2,3].map(i=>document.getElementById('s'+i));let cp=0,mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const prog=()=>Math.max(0,Math.min(1,scrollY/(document.body.scrollHeight-innerHeight)));let shown=-1;
+function f(t){requestAnimationFrame(f);cp+=(prog()-cp)*.06;const q=cp*3,i=Math.min(2,Math.floor(q)),k=q-i,e=k*k*(3-2*k);
+ const a=tgt[i],b=tgt[i+1],p=g.attributes.position.array;for(let j=0;j<N*3;j++)p[j]=a[j]+(b[j]-a[j])*e;g.attributes.position.needsUpdate=true;
+ pts.rotation.y=(cp<.12?Math.sin(t/2600)*.22+0.0:t/9000+cp*2.2)+mx*.6;pts.rotation.x=my*.4+Math.sin(cp*3)*.15;
+ const idx=Math.round(q);if(idx!==shown){shown=idx;els.forEach((x,n)=>x.classList.toggle('on',n===idx));document.getElementById('k').textContent='0'+idx+' / 03'}
+ pts.position.x=innerWidth<700?0:1.7;pts.position.y=innerWidth<700?.9:0;R.render(S,C)}f(0);
+window.__go=p=>{scrollTo(0,p*(document.body.scrollHeight-innerHeight));cp=p};
+</script></body></html>

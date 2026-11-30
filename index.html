@@ -11,8 +11,8 @@ nav b{font:700 17px 'Inter Tight';letter-spacing:.3em}nav span{border:1px solid 
 .s p{font:400 12px/1.9 'JetBrains Mono';letter-spacing:.08em;margin-top:22px;max-width:46ch;opacity:.7}
 .k{position:fixed;top:50%;left:36px;font:400 10px 'JetBrains Mono';letter-spacing:.2em;opacity:.55;z-index:5;transform:translateY(-50%)}
 @media(max-width:700px){nav{padding:16px 18px}.s{padding:0 18px 14vh}.k{display:none}}
-</style></head><body>
-<nav><b>NOESIS</b><span>Request a demo</span></nav><div class="k" id="k">00 / 04</div>
+#pn{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(2,3,10,.78);backdrop-filter:blur(10px);padding:20px}#pn.on{display:flex}.bx{width:min(440px,100%);border:1px solid rgba(233,237,255,.25);background:#080a18;padding:28px;border-radius:16px}.bx h3{font:500 30px 'Inter Tight';letter-spacing:-.02em;margin-bottom:10px}.bx p{font:400 12px/1.8 'JetBrains Mono';opacity:.7;margin-bottom:18px}.bx input{width:100%;background:none;border:0;border-bottom:1px solid rgba(233,237,255,.4);color:#fff;padding:10px 0;font:400 14px 'JetBrains Mono';outline:0;margin-bottom:18px}.bx button{width:100%;padding:14px;border-radius:99px;border:0;background:linear-gradient(90deg,#8fb4ff,#c9a6ff);color:#02030a;font:700 12px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.bx .g{background:none;color:#e9edff;margin-top:8px;border:1px solid rgba(233,237,255,.3)}</style></head><body>
+<nav><b>NOESIS</b><span id="rq" style="cursor:pointer">Request a demo</span></nav><div id="pn"><div class="bx"><h3>Request a demo</h3><p>NOESIS is a concept page, not a real company. This form is a simulation: nothing you type is stored or sent.</p><input id="em" placeholder="you@example.com (demo only)"><button id="sb">Show me the demo</button><button id="cx" class="g">Close</button></div></div><div class="k" id="k">00 / 04</div>
 <div class="s" id="s0"><h2>Reasoning you can <em>actually follow.</em></h2><p>A concept studio for explainable AI. Demo page, no real product.</p></div>
 <div class="s" id="s1"><h2>Every answer <em>shows its work.</em></h2><p>Each step is a point of light you can trace back to its source.</p></div>
 <div class="s" id="s2"><h2>Built for <em>careful</em> decisions.</h2><p>Slow where it matters. Fast where it does not.</p></div>
@@ -48,4 +48,6 @@ function f(t){requestAnimationFrame(f);cp+=(prog()-cp)*.06;const q=cp*3,i=Math.m
  const idx=Math.round(q);if(idx!==shown){shown=idx;els.forEach((x,n)=>x.classList.toggle('on',n===idx));document.getElementById('k').textContent='0'+idx+' / 03'}
  pts.position.x=innerWidth<700?0:1.7;pts.position.y=innerWidth<700?.9:0;R.render(S,C)}f(0);
 window.__go=p=>{scrollTo(0,p*(document.body.scrollHeight-innerHeight));cp=p};
+document.getElementById('rq').onclick=()=>document.getElementById('pn').classList.add('on');document.getElementById('cx').onclick=()=>document.getElementById('pn').classList.remove('on');
+document.getElementById('sb').onclick=()=>{const b=document.getElementById('sb');b.textContent='Demo only, nothing sent';setTimeout(()=>{document.getElementById('pn').classList.remove('on');b.textContent='Show me the demo'},1500)};
 </script></body></html>

@@ -39,12 +39,39 @@ for(let i=0;i<N;i++){const u=r(),v=r(),th=2*Math.PI*u,ph=Math.acos(2*v-1);const 
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
 const pc=document.createElement('canvas');pc.width=pc.height=32;const px=pc.getContext('2d'),gg=px.createRadialGradient(16,16,0,16,16,16);gg.addColorStop(0,'#fff');gg.addColorStop(1,'rgba(255,255,255,0)');px.fillStyle=gg;px.fillRect(0,0,32,32);
 const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.035,map:new THREE.CanvasTexture(pc),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(pts);
+/* dust field for depth */
+const DN=1400,dp=new Float32Array(DN*3),dsp=new Float32Array(DN);
+let sd=9;const rd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+for(let i=0;i<DN;i++){dp[i*3]=(rd()-.5)*26;dp[i*3+1]=(rd()-.5)*16;dp[i*3+2]=(rd()-.5)*18-4;dsp[i]=.2+rd()*.8}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({size:.05,map:new THREE.CanvasTexture(pc),color:0x7f9bff,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(dust);
+/* halo behind the head */
+const hc=document.createElement('canvas');hc.width=hc.height=256;const hx=hc.getContext('2d');const hg=hx.createRadialGradient(128,128,0,128,128,128);hg.addColorStop(0,'rgba(110,150,255,.55)');hg.addColorStop(.45,'rgba(80,110,220,.14)');hg.addColorStop(1,'rgba(20,30,80,0)');hx.fillStyle=hg;hx.fillRect(0,0,256,256);
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(hc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9}));halo.scale.set(9,9,1);halo.position.set(1.7,0,-2.5);S.add(halo);
+/* orbit rings */
+const rings=new THREE.Group();
+for(let i=0;i<3;i++){const c=document.createElement('canvas');c.width=1024;c.height=8;const cx=c.getContext('2d');const cg=cx.createLinearGradient(0,0,1024,0);cg.addColorStop(0,'rgba(140,170,255,0)');cg.addColorStop(.5,'rgba(150,180,255,.9)');cg.addColorStop(1,'rgba(140,170,255,0)');cx.fillStyle=cg;cx.fillRect(0,0,1024,8);
+ const t2=new THREE.Mesh(new THREE.TorusGeometry(2.9+i*.45,.006,6,220),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.55-i*.12,depthWrite:false,blending:THREE.AdditiveBlending}));
+ t2.rotation.set(1.2+i*.35,.4+i*.5,i*.3);rings.add(t2)}
+rings.position.set(1.7,0,-.5);S.add(rings);
+/* per-point stagger + section palette */
+const delay=new Float32Array(N);for(let i=0;i<N;i++)delay[i]=r();
+const PAL=[new THREE.Color(0x8fb4ff),new THREE.Color(0xb79cff),new THREE.Color(0x6ff0d0),new THREE.Color(0xffc38f)];
 const els=[0,1,2,3].map(i=>document.getElementById('s'+i));let cp=0,mx=0,my=0;
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 const prog=()=>Math.max(0,Math.min(1,scrollY/(document.body.scrollHeight-innerHeight)));let shown=-1;
 function f(t){requestAnimationFrame(f);cp+=(prog()-cp)*.06;const q=cp*3,i=Math.min(2,Math.floor(q)),k=q-i,e=k*k*(3-2*k);
- const a=tgt[i],b=tgt[i+1],p=g.attributes.position.array;for(let j=0;j<N*3;j++)p[j]=a[j]+(b[j]-a[j])*e;g.attributes.position.needsUpdate=true;
- pts.rotation.y=(cp<.12?Math.sin(t/2600)*.22+0.0:t/9000+cp*2.2)+mx*.6;pts.rotation.x=my*.4+Math.sin(cp*3)*.15;
+ const a=tgt[i],b=tgt[i+1],p=g.attributes.position.array;
+ for(let j=0,n=0;n<N;n++,j+=3){const st=delay[n]*.42;let lk=(e-st)/(1-st);lk=lk<0?0:lk>1?1:lk;const ee=lk*lk*(3-2*lk);
+  p[j]=a[j]+(b[j]-a[j])*ee;p[j+1]=a[j+1]+(b[j+1]-a[j+1])*ee;p[j+2]=a[j+2]+(b[j+2]-a[j+2])*ee}
+ g.attributes.position.needsUpdate=true;
+ pts.rotation.y=(cp<.12?Math.sin(t/2600)*.22:t/9000+cp*2.2)+mx*.6;pts.rotation.x=my*.4+Math.sin(cp*3)*.15;
+ pts.material.color.copy(PAL[i]).lerp(PAL[i+1],e);
+ rings.rotation.y=t/14000+mx*.3;rings.rotation.z=t/26000;
+ dust.rotation.y=t/40000+mx*.15;const dpa=dg.attributes.position.array;
+ for(let n=0;n<DN;n++){dpa[n*3+1]+=dsp[n]*.006;if(dpa[n*3+1]>8)dpa[n*3+1]=-8}
+ dg.attributes.position.needsUpdate=true;
+ halo.position.x=pts.position.x;halo.material.opacity=.55+.35*Math.sin(t/3000);
  const idx=Math.round(q);if(idx!==shown){shown=idx;els.forEach((x,n)=>x.classList.toggle('on',n===idx));document.getElementById('k').textContent='0'+idx+' / 03'}
  pts.position.x=innerWidth<700?0:1.7;pts.position.y=innerWidth<700?.9:0;R.render(S,C)}f(0);
 window.__go=p=>{scrollTo(0,p*(document.body.scrollHeight-innerHeight));cp=p};
